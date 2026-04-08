@@ -1,0 +1,57 @@
+spec_version: 1
+name: workplace
+type: space
+runtime: fastapi
+app: server.app:app
+port: 8000
+name: WorkplacePolicyEnv
+version: "1.0.0"
+description: >
+  An RL environment where agents must classify HR requests (leave/travel/expense),
+  decide approve/deny based on company policy, and justify their decision.
+  Tests policy reasoning, document comprehension, and rule-following accuracy.
+
+environment:
+  class: WorkplacePolicyEnvironment
+  module: server.mail_environment
+
+tasks:
+  - id: easy_leave_approval
+    description: "Approve a standard 2-day annual leave request"
+    difficulty: easy
+    max_steps: 3
+    grader:
+      metric: reward
+      min: 0.0
+      max: 1.0
+
+  - id: medium_travel_approval
+    description: "Evaluate a travel expense request within policy limits"
+    difficulty: medium
+    max_steps: 3
+    grader:
+      metric: reward
+      min: 0.0
+      max: 1.0
+
+  - id: hard_expense_violation
+    description: "Detect a policy-violating expense claim with missing docs"
+    difficulty: hard
+    max_steps: 3
+    grader:
+      metric: reward
+      min: 0.0
+      max: 1.0
+
+action_space:
+  type: WorkplaceAction
+  fields:
+    - classification
+    - decision
+    - justification
+
+observation_space:
+  type: WorkplaceObservation
+  fields:
+    - request_text
+    - task_type
